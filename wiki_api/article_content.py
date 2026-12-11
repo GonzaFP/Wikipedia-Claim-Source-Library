@@ -22,7 +22,7 @@ class ArticleContent:
 
     # ---- Revision Metadata ----
 
-    # Returns the latest revision ID for the article +title+ and its timestamp.
+    # Returns the latest revision ID for the article +title+, page_id and its timestamp.
     def latest_revision(self):
         params = {
         'action': 'query',
@@ -44,7 +44,7 @@ class ArticleContent:
     # ---- Rendered HTML ----
 
     # Returns HTML rendering and metadata for a specific revision.
-    # Returns a dict: { html:, title:, page_id: }
+    # Returns a dict: { html:,}
     def revision_html(self,rev_id):
         params = { "action": "parse", "format": "json",'oldid': rev_id}
         data = self.wiki_api.action(params, self.headers, self.BUBBLE_API_ERRORS)
