@@ -7,7 +7,7 @@ from wiki_api.article_content import ArticleContent
 # with the sources cited for them.
 
 class GetRevisionHtmlWithCitations:
-    def __init__(self,article_title,wiki_lang='en'):
+    def __init__(self,article_title,wiki_lang):
         self.article_title = article_title
         self.wiki_lang = wiki_lang
         self.article_content = ArticleContent(self.article_title,self.wiki_lang)
@@ -29,6 +29,3 @@ class GetRevisionHtmlWithCitations:
     def _fetch_revision_html(self,rev_id):
         result = self.article_content.revision_html(rev_id)
         return result.get('html')
-
-
-

@@ -11,7 +11,7 @@ class ArticleContent:
     # connection failures) are retried with backoff
     BUBBLE_API_ERRORS = lambda e: isinstance(e, ApiError)
 
-    def __init__(self,article_title,wiki_lang='en'):
+    def __init__(self,article_title,wiki_lang):
         self.wiki_lang = wiki_lang
         self.article_title = article_title
         self.wiki_api = WikiApi(self.wiki_lang)
