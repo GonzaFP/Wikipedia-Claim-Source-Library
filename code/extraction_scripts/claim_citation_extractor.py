@@ -12,7 +12,7 @@ from extraction_scripts.sentence_segmenter import SentenceSegmenter
 # Extraction of cited claims and their citations from
 # rendered revision HTML (MediaWiki parser output)
 class ClaimCitationExtractor:
-    def __init__(self,article_title,wiki_lang='en'):
+    def __init__(self,article_title,wiki_lang):
         self.article_title = article_title
         self.wiki_lang = wiki_lang
         self.article_html = None
@@ -26,8 +26,8 @@ class ClaimCitationExtractor:
     #private methods
     def _extract_html(self):
         revision = GetRevisionHtmlWithCitations(self.article_title,self.wiki_lang)
-        if revision is None:
-            return
+        if not revision.html:
+            raise ValueError(f"No HTML found for article '{self.article_title}' ({self.wiki_lang})")
         self.article_html = BeautifulSoup(revision.html, 'lxml')
 
     def _extract_citations(self):
