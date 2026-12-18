@@ -14,20 +14,8 @@ class WikiApi:
     ################
     # Entry points #
     ################
-    # General entry point for making arbitrary queries of a MediaWiki wiki's API.
-    # An optional block can be passed to intercept errors: if the block returns
-    # truthy for a given exception, the exception bubbles up to the caller
-    # without retry or Sentry logging. Otherwise the default retry/log/return-None
-    # behavior applies.
     def query(self,query_parameters, headers, caller_handles=None):
         return self._mediawiki(query_parameters, headers, caller_handles)
-
-    # Entry point for arbitrary API actions not covered by a named method
-    # (e.g. 'parse', 'compare'), routed through the same retry/backoff and error
-    # logging as #query — so 429 rate-limits and transient transport errors are
-    # retried (honoring Retry-After) instead of raised. An optional block can
-    # intercept errors (see #query). Returns the API response, or None once retries
-    # are exhausted.
 
     def action(self,query_parameters, headers, caller_handles=None):
         return self._mediawiki(query_parameters, headers, caller_handles)
