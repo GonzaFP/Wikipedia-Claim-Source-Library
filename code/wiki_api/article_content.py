@@ -9,7 +9,9 @@ class ArticleContent:
     # API-level errors (bad params, missing/suppressed content) should surface
     # to the caller; transient transport errors (429 rate-limits, timeouts,
     # connection failures) are retried with backoff
-    BUBBLE_API_ERRORS = lambda e: isinstance(e, ApiError)
+    @staticmethod
+    def BUBBLE_API_ERRORS(e):
+        return isinstance(e, ApiError)
 
     def __init__(self,article_title,wiki_lang):
         self.wiki_lang = wiki_lang
@@ -47,7 +49,7 @@ class ArticleContent:
     # Returns a dict: { html:,}
     def revision_html(self,rev_id):
         params = { "action": "parse", "format": "json",'oldid': rev_id}
-        data = self.wiki_api.action(params, self.headers, self.BUBBLE_API_ERRORS)
+        data = self.wiki_api.action(params, self.headers, ArticleContent.BUBBLE_API_ERRORS)
         if data is None:
             return {}
         return {
