@@ -25,7 +25,7 @@ def extract_claim_source_data():
     extractor = ClaimCitationExtractor(article_title=article_title, rev_id=revision_id, wiki_lang=wiki_lang)
     extractor.export_to_csv(
     str(DATA_DIR / f'{file_name}_{revision_id}_single_citation_claims.csv'),
-    str(DATA_DIR / f'{file_name}_{revision_id}_single_citation_claims.csv')
+    str(DATA_DIR / f'{file_name}_{revision_id}_multiple_citation_claims.csv')
     )
 
 
