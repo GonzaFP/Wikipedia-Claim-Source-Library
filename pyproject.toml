@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wikipedia-claim-source-library"
+version = "1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "beautifulsoup4",
+    "lxml",
+    "requests",
+    "pysbd",
+]
+
+[project.scripts]
+claim-extract = "extraction_scripts.main:main"
+
+[tool.setuptools.packages.find]
+where = ["code"]
+include = ["extraction_scripts*", "wiki_api*", "errors*"]
