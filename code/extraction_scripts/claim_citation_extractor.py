@@ -16,7 +16,9 @@ class ClaimCitationExtractor:
         self.article_title = article_title
         self.wiki_lang = wiki_lang
         self.rev_id = rev_id
+        self.timestamp = None
         self.article_html = None
+        self.page_id = None
         self.claims = []
         self.citations = []
         self.paragraphs = []
@@ -30,6 +32,8 @@ class ClaimCitationExtractor:
         if not revision.html:
             raise ValueError(f"No HTML found for article '{self.article_title}' ({self.wiki_lang})")
         self.article_html = BeautifulSoup(revision.html, 'lxml')
+        self.timestamp = revision.timestamp
+        self.page_id = revision.page_id
 
     def _extract_citations(self):
         links = self.article_html.select('ol.references li[id^="cite_note"]')

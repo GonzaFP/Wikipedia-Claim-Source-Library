@@ -33,7 +33,24 @@ class ArticleContent:
                   "disableeditsection": 1}
         data = self.wiki_api.action(params, self.headers, ArticleContent.BUBBLE_API_ERRORS)
         if data is None:
-            return {}
+            return None
         return {
             'html': data.get('parse').get('text').get('*'),
             }
+
+    def revision_meta(self):
+        params = {
+        "action": "query",
+        "format": "json",
+        "prop": "revisions",
+        "revids": self.rev_id,
+        "rvprop": "ids|timestamp",
+        }
+        try:
+            data = self.wiki_api.query(params,self.headers,ArticleContent.BUBBLE_API_ERRORS)
+            page = data.get('query',{}).get('pages')
+            page_id = list(page.keys())[0]
+            revision = page[page_id]['revisions'][0]
+            return {'timestamp':revision['timestamp'], 'page_id':page_id}
+        except (KeyError, IndexError, AttributeError, TypeError):
+            return None
