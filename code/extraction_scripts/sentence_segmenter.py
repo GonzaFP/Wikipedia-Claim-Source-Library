@@ -27,8 +27,9 @@ class SentenceSegmenter:
     MARKER_RE = re.compile(MARKER_PATTERN)
     LEADING_MARKER_RE = re.compile(rf"\A{MARKER_PATTERN}")
     
-    def __init__(self,paragraph_node):
+    def __init__(self,paragraph_node,wiki_lang):
         self.paragraph_node = paragraph_node
+        self.wiki_lang = wiki_lang
 
     # Returns an array of { sentence:, ref_ids: } dicts.
     def segments(self):
@@ -40,7 +41,7 @@ class SentenceSegmenter:
 
     #private methods
     def _segment_chunks(self,text):
-       seg = pysbd.Segmenter(language="en", clean=False)
+       seg = pysbd.Segmenter(language=self.wiki_lang, clean=False)
        return(seg.segment(text))
 
     # correcting how Pragmatic Segmenter separates citation markers from sentences. 
