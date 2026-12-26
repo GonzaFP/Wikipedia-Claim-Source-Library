@@ -30,12 +30,13 @@ class ArticleContent:
         params = { "action": "parse", 
                   "format": "json",
                   "oldid": self.rev_id,
-                  "disableeditsection": 1}
+                  "disableeditsection": 1,
+                  }
         data = self.wiki_api.action(params, self.headers, ArticleContent.BUBBLE_API_ERRORS)
         if data is None:
             return None
         return {
-            'html': data.get('parse').get('text').get('*'),
+            'html': data.get('parse',{}).get('text',{}).get('*'),
             }
 
     def revision_meta(self):
@@ -46,11 +47,20 @@ class ArticleContent:
         "revids": self.rev_id,
         "rvprop": "ids|timestamp",
         }
-        try:
-            data = self.wiki_api.query(params,self.headers,ArticleContent.BUBBLE_API_ERRORS)
-            page = data.get('query',{}).get('pages')
-            page_id = list(page.keys())[0]
-            revision = page[page_id]['revisions'][0]
-            return {'timestamp':revision['timestamp'], 'page_id':page_id}
-        except (KeyError, IndexError, AttributeError, TypeError):
+        data = self.wiki_api.query(params,self.headers,ArticleContent.BUBBLE_API_ERRORS)
+        query = data.get('query', {})
+        if 'badrevids' in query:
+            raise ApiError(
+                'nosuchrevid',
+                f"Revision {self.rev_id} does not exist on {self.wiki_lang} Wikipedia."
+            )
+        page = query.get('pages')
+        if not page:
             return None
+        page_id = list(page.keys())[0]
+        revision = page[page_id]['revisions'][0]
+        return {
+                'timestamp':revision['timestamp'],
+                'page_id':page_id,
+                'title': page[page_id]['title']
+            }
