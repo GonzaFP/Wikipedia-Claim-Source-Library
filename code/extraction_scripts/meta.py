@@ -1,6 +1,5 @@
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 
 
 def save_metadata(article_title, wiki_lang, revision_id,
