@@ -1,7 +1,9 @@
 import argparse
 import re
+import sys
 from pathlib import Path
 
+from errors.api_error_handling import log_error
 from extraction_scripts.claim_citation_extractor import ClaimCitationExtractor
 from extraction_scripts.meta import save_metadata
 
@@ -10,7 +12,12 @@ DATA_DIR = PROJECT_ROOT / 'data'
 
 
 def main():
-    extract_claim_source_data()
+    try:
+        extract_claim_source_data()
+    except Exception as error:
+        print(f"Unable to extract article: {error}")
+        log_error(error)
+        sys.exit(1)
 
 def get_cli_args():
     parser = argparse.ArgumentParser()
@@ -22,12 +29,18 @@ def get_cli_args():
 
 def extract_claim_source_data():
     article_title, wiki_lang,revision_id = get_cli_args()
-    file_name = re.sub(r'[\\/:*?"<>|\s]+', '_', article_title)
-    
-    output_dir = Path("data") / file_name / f"revision_id_{str(revision_id)}"
-    output_dir.mkdir(parents=True, exist_ok=True)
     extractor = ClaimCitationExtractor(article_title=article_title, 
-                                       rev_id=revision_id, wiki_lang=wiki_lang)
+                                           rev_id=revision_id, wiki_lang=wiki_lang)
+
+
+
+    if not extractor.claims:
+        print(f"No claims with citations found in '{article_title}'. Nothing was saved.")
+        return
+
+    file_name = re.sub(r'[\\/:*?"<>|\s]+', '_', article_title)
+    output_dir = DATA_DIR / file_name / f"revision_id_{revision_id}"
+    output_dir.mkdir(parents=True, exist_ok=True)
     extractor.export_to_csv(
     str(output_dir / f'{file_name}_{revision_id}_single_citation_claims.csv'),
     str(output_dir / f'{file_name}_{revision_id}_multiple_citation_claims.csv')
