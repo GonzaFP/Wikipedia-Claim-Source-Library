@@ -31,25 +31,30 @@ class ClaimCitationExtractor:
         revision = GetRevisionHtmlWithCitations(self.article_title,self.rev_id,self.wiki_lang)
         if not revision.html:
             raise ValueError(f"No HTML found for article '{self.article_title}' ({self.wiki_lang})")
+
+        # revision.html is text  
+        # Python cannot decipher that it is html
+        # bs4 reads that text and turns it into objects 
+        # so that python reads the html tags
         self.article_html = BeautifulSoup(revision.html, 'lxml')
         self.timestamp = revision.timestamp
         self.page_id = revision.page_id
 
     def _extract_citations(self):
-        links = self.article_html.select('ol.references li[id^="cite_note"]')
+        reference_items = self.article_html.select('ol.references li[id^="cite_note"]')
 
-        for link in links:
-            for tag in link.select("style, link"):
+        for item in reference_items:
+            for tag in item.select("style, link"):
                 tag.decompose()
-            urls = self._external_urls(link)
+            urls = self._external_urls(item)
             archive_urls = [url for url in urls if 'web.archive.org' in url]
             source_urls = [url for url in urls if 'web.archive.org' not in url]
-            citation = Citation(ref_id=link['id'],
-                                cite_html=self._citation_html(link),
-                                cite_text=self._citation_text(link),
+            citation = Citation(ref_id=item['id'],
+                                cite_html=self._citation_html(item),
+                                cite_text=self._citation_text(item),
                                 urls=source_urls,
                                 archive_urls=archive_urls,
-                                unresolved=self._is_unresolved_reference(link))
+                                unresolved=self._is_unresolved_reference(item))
             self.citations.append(citation)
 
     def _external_urls(self,reference_li):
@@ -94,7 +99,7 @@ class ClaimCitationExtractor:
       self._remove_non_prose_elements()
       paragraphs = self.article_html.select('p')
       for paragraph in paragraphs:
-        segments = SentenceSegmenter(paragraph).segments()
+        segments = SentenceSegmenter(paragraph,self.wiki_lang).segments()
         if not segments:
             continue
         self.paragraphs.append(segments)
